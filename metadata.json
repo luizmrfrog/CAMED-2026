@@ -1,0 +1,9 @@
+{
+  "name": "CAMED 2026 - Congresso Amazonense de Medicina",
+  "description": "Uma experiência de elite onde a tecnologia médica de ponta encontra a exuberância da Amazônia.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": []
+}

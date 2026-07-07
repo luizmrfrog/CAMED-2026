@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAMED 2026 | Congresso Amazonense de Medicina</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --amazon-deep: #335C51;
+            --amazon-darker: #091310;
+            --gold-native: #E29F38;
+            --sage-moss: #889573;
+            --gold-glow: rgba(226, 159, 56, 0.3);
+        }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            background-color: var(--amazon-darker);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .paper-grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.05;
+            background-image: url("https://www.transparenttextures.com/patterns/felt.png");
+            mix-blend-mode: soft-light;
+        }
+
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-button {
+            background: rgba(226, 159, 56, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 159, 56, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-button:hover {
+            background: var(--gold-native);
+            color: var(--amazon-darker);
+            box-shadow: 0 0 30px var(--gold-glow);
+        }
+
+        .counter-glow {
+            text-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--amazon-darker);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, var(--amazon-deep), var(--sage-moss));
+            border-radius: 20px;
+            border: 2px solid var(--amazon-darker);
+        }
+
+        .leaf-detail {
+            background-image: url("https://www.transparenttextures.com/patterns/leaves.png");
+            opacity: 0.02;
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes pulse-gold {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(226, 159, 56, 0.4); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(226, 159, 56, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(226, 159, 56, 0); }
+        }
+        .animate-pulse-gold {
+            animation: pulse-gold 2.5s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19.0.0",
+    "react-dom/client": "https://esm.sh/react-dom@19.0.0/client",
+    "lucide-react": "https://esm.sh/lucide-react@0.463.0",
+    "framer-motion": "https://esm.sh/framer-motion@11.13.1"
+  }
+}
+</script>
+</head>
+<body class="bg-[#091310]">
+    <div class="paper-grain"></div>
+    <div id="root"></div>
+
+    <script type="module">
+        import React, { useState, useEffect, useRef } from 'react';
+        import ReactDOM from 'react-dom/client';
+        import { 
+            Calendar, MapPin, CheckCircle2, ChevronRight, Download, Play, 
+            MessageCircle, FileText, Users, Award, Stethoscope, ArrowRight, 
+            Menu, X, ExternalLink, ShieldCheck, TrendingUp, Microscope 
+        } from 'lucide-react';
+        import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+
+        const GlassCard = ({ children, className = "" }) => (
+            <motion.div 
+                whileHover={{ y: -5, transition: { duration: 0.2 } }}
+                className={`glass-panel rounded-[2.5rem] p-8 md:p-12 ${className}`}
+            >
+                {children}
+            </motion.div>
+        );
+
+        const Navbar = () => {
+            const [isScrolled, setIsScrolled] = useState(false);
+            const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => setIsScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            return (
+                <nav className={`fixed top-0 left-0 w-full z-[100] transition-all duration-700 ${isScrolled ? 'bg-[#091310]/80 backdrop-blur-2xl py-4 shadow-2xl border-b border-white/5' : 'bg-transparent py-10'}`}>
+                    <div className="container mx-auto px-6 md:px-12 flex justify-between items-center">
+                        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-3">
+                            <div className="text-3xl font-black tracking-tighter flex items-center gap-1">
+                                <span className="text-white">CA</span>
+                                <span className="text-[#E29F38]">MED</span>
+                                <span className="text-white/40 font-thin ml-1 text-xl">2026</span>
+                            </div>
+                        </motion.div>
+                        
+                        <div className="hidden md:flex items-center gap-12 font-bold uppercase text-[10px] tracking-[0.3em]">
+                            {['Manifesto', 'Local', 'Inscrição', 'Científico'].map((item) => (
+                                <a key={item} href={`#${item.toLowerCase()}`} className="text-white/60 hover:text-[#E29F38] transition-all relative group">
+                                    {item}
+                                    <span className="absolute -bottom-1 left-0 w-0 h-px bg-[#E29F38] transition-all group-hover:w-full" />
+                                </a>
+                            ))}
+                            <motion.a 
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                                href="#oferta" 
+                                className="bg-[#E29F38] text-[#091310] px-8 py-3.5 rounded-full font-black hover:shadow-[0_0_30px_rgba(226,159,56,0.4)] transition-all"
+                            >
+                                GARANTIR VAGA
+                            </motion.a>
+                        </div>
+
+                        <button className="md:hidden text-white bg-white/5 p-3 rounded-full" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+                            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                        </button>
+                    </div>
+
+                    <AnimatePresence>
+                        {mobileMenuOpen && (
+                            <motion.div 
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                className="md:hidden bg-[#091310]/95 backdrop-blur-3xl border-b border-white/10 px-8 py-12 flex flex-col gap-8"
+                            >
+                                {['Manifesto', 'Local', 'Inscrição', 'Científico'].map((item) => (
+                                    <a key={item} href={`#${item.toLowerCase()}`} className="text-2xl font-black uppercase tracking-widest text-white/80" onClick={() => setMobileMenuOpen(false)}>
+                                        {item}
+                                    </a>
+                                ))}
+                                <a href="#oferta" className="bg-[#E29F38] text-[#091310] py-6 rounded-2xl font-black text-center text-xl shadow-2xl" onClick={() => setMobileMenuOpen(false)}>
+                                    GARANTIR VAGA
+                                </a>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </nav>
+            );
+        };
+
+        const Countdown = () => {
+            const [timeLeft, setTimeLeft] = useState({ days: 12, hours: 0, minutes: 0 });
+
+            useEffect(() => {
+                const timer = setInterval(() => {
+                    setTimeLeft(prev => {
+                        if (prev.minutes > 0) return { ...prev, minutes: prev.minutes - 1 };
+                        if (prev.hours > 0) return { ...prev, hours: prev.hours - 1, minutes: 59 };
+                        if (prev.days > 0) return { days: prev.days - 1, hours: 23, minutes: 59 };
+                        return prev;
+                    });
+                }, 60000);
+                return () => clearInterval(timer);
+            }, []);
+
+            const Unit = ({ value, label }) => (
+                <div className="flex flex-col items-center flex-1 min-w-[80px]">
+                    <motion.span 
+                        key={value}
+                        initial={{ y: 20, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        className="text-5xl md:text-8xl font-black text-[#E29F38] counter-glow tracking-tighter font-mono"
+                    >
+                        {value.toString().padStart(2, '0')}
+                    </motion.span>
+                    <span className="text-[10px] uppercase tracking-[0.4em] text-[#889573] font-bold mt-2">
+                        {label}
+                    </span>
+                </div>
+            );
+
+            return (
+                <div className="flex items-center justify-center gap-4 md:gap-12 w-full max-w-2xl">
+                    <Unit value={timeLeft.days} label="Dias" />
+                    <span className="text-4xl md:text-6xl font-thin text-[#E29F38]/20 mt-4">:</span>
+                    <Unit value={timeLeft.hours} label="Horas" />
+                    <span className="text-4xl md:text-6xl font-thin text-[#E29F38]/20 mt-4">:</span>
+                    <Unit value={timeLeft.minutes} label="Minutos" />
+                </div>
+            );
+        };
+
+        const WhatsAppButton = () => (
+            <motion.a 
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                whileHover={{ scale: 1.1, rotate: 5 }}
+                href="https://wa.me/5563992421841" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="fixed bottom-32 right-6 md:bottom-12 md:right-12 z-[150] bg-[#25D366] text-white p-5 rounded-full shadow-[0_15px_40px_rgba(37,211,102,0.4)] flex items-center justify-center"
+            >
+                <MessageCircle size={36} strokeWidth={2.5} />
+            </motion.a>
+        );
+
+        const App = () => {
+            const containerRef = useRef(null);
+            const { scrollYProgress } = useScroll({
+                target: containerRef,
+                offset: ["start start", "end end"]
+            });
+
+            const heroScale = useTransform(scrollYProgress, [0, 0.2], [1, 0.9]);
+            const heroOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
+
+            return (
+                <div ref={containerRef} className="relative bg-[#091310]">
+                    <div className="leaf-detail" />
+                    <Navbar />
+                    
+                    <motion.section 
+                        style={{ scale: heroScale, opacity: heroOpacity }}
+                        className="relative min-h-screen flex flex-col justify-center items-center px-6 pt-20 overflow-hidden"
+                    >
+                        <div className="absolute inset-0 z-0">
+                            <motion.div animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 20, repeat: Infinity, ease: "linear" }} className="w-full h-full">
+                                <img src="https://images.unsplash.com/photo-1576089172869-4f5f6f315620?auto=format&fit=crop&q=80" className="w-full h-full object-cover opacity-20 grayscale" alt="Medical background"/>
+                            </motion.div>
+                            <div className="absolute inset-0 bg-gradient-to-b from-[#091310]/20 via-[#091310] to-[#091310]" />
+                        </div>
+                        <div className="relative z-20 text-center max-w-7xl mx-auto">
+                            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="mb-12 flex flex-col items-center">
+                                <div className="w-24 h-24 glass-panel rounded-full flex items-center justify-center mb-6 animate-float">
+                                   <Stethoscope className="text-[#E29F38]" size={40} />
+                                </div>
+                                <h3 className="text-[#889573] font-black tracking-[0.6em] text-[10px] md:text-xs uppercase mb-6">Congresso Amazonense de Medicina</h3>
+                                <h1 className="text-5xl md:text-8xl lg:text-9xl font-black text-white leading-[0.9] tracking-tighter uppercase mb-12">
+                                    A MEDICINA DO FUTURO <br />
+                                    <span className="text-[#E29F38] block mt-2">RESPIRA NOVOS ARES.</span>
+                                </h1>
+                            </motion.div>
+                            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="text-lg md:text-2xl text-[#889573] font-medium mb-16 max-w-4xl mx-auto leading-relaxed">
+                                O ensino tradicional ficou pequeno. O CAMED 2026 é o epicentro da inovação médica no coração da Amazônia. Conecte-se com a elite acadêmica, garanta sua certificação e domine as tecnologias que definirão sua carreira.
+                            </motion.p>
+                            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.7 }} className="glass-panel p-10 md:p-16 rounded-[3rem] mb-20 max-w-4xl mx-auto border-white/5">
+                                <h4 className="text-white/30 uppercase tracking-[0.4em] text-[10px] font-black mb-10">Cronômetro de Escassez: Virada de Lote</h4>
+                                <Countdown />
+                            </motion.div>
+                            <motion.a initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }} href="#oferta" className="group inline-flex items-center gap-6 bg-[#E29F38] text-[#091310] px-14 py-8 rounded-full font-black text-2xl uppercase tracking-tighter shadow-[0_20px_60px_rgba(226,159,56,0.4)] animate-pulse-gold">
+                                GARANTIR ACESSO AO LOTE PROMOCIONAL
+                                <ArrowRight className="group-hover:translate-x-3 transition-transform" strokeWidth={3} />
+                            </motion.a>
+                        </div>
+                    </motion.section>
+
+                    <section id="manifesto" className="bg-white py-40 px-6 relative">
+                        <div className="absolute top-0 left-0 w-full h-40 bg-gradient-to-b from-[#091310] to-transparent" />
+                        <div className="container mx-auto max-w-7xl">
+                            <div className="grid lg:grid-cols-2 gap-24 items-center">
+                                <motion.div initial={{ opacity: 0, x: -50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="space-y-12">
+                                    <div>
+                                        <span className="text-[#E29F38] font-black tracking-[0.4em] text-xs uppercase mb-6 block">O MAIOR CONGRESSO MÉDICO DO AMAZONAS</span>
+                                        <h2 className="text-4xl md:text-6xl font-black text-[#335C51] uppercase leading-[1.05] tracking-tighter">
+                                            NA SELVA DO MERCADO, <br/>SÓ A EXCELÊNCIA SOBREVIVE.
+                                        </h2>
+                                    </div>
+                                    <div className="space-y-8 text-slate-700 text-xl font-medium leading-[1.7]">
+                                        <p>O cenário é claro: faculdades se multiplicam, a performance cai e o mercado pune a mediocridade. O diploma, sozinho, já não garante o prestígio e o retorno financeiro que você busca.</p>
+                                        <p>O <span className="text-[#335C51] font-black border-b-4 border-[#E29F38]/30">CAMED 2026</span> nasce como um manifesto contra o ensino fraco. É o portal onde a ciência de ponta e a tecnologia disruptiva se encontram para transformar sua prática médica.</p>
+                                        <p>Trazemos para Manaus os maiores especialistas do Brasil. Aqui, você não será apenas um espectador; você estará na linha de frente da revolução médica.</p>
+                                        <div className="bg-[#889573]/10 p-12 border-l-8 border-[#E29F38] rounded-r-3xl shadow-sm">
+                                            <p className="text-[#335C51] font-black italic text-2xl leading-snug">"Prepare-se para liderar em um ambiente onde a natureza e a ciência convergem."</p>
+                                        </div>
+                                    </div>
+                                </motion.div>
+                                <motion.div initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="relative">
+                                    <div className="aspect-[3/4] rounded-[4rem] overflow-hidden shadow-[0_50px_100px_rgba(0,0,0,0.2)] group">
+                                        <img src="https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" alt="Modern medicine"/>
+                                        <div className="absolute inset-0 bg-gradient-to-t from-[#335C51]/80 to-transparent" />
+                                        <div className="absolute bottom-12 left-12 right-12">
+                                           <div className="flex items-center gap-4 text-white">
+                                              <TrendingUp size={48} className="text-[#E29F38]" />
+                                              <div>
+                                                 <p className="text-2xl font-black uppercase tracking-tight">Status & Liderança</p>
+                                                 <p className="opacity-70 font-medium">Eleve seu currículo ao próximo nível.</p>
+                                              </div>
+                                           </div>
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="local" className="relative py-48 px-6 bg-[#091310] overflow-hidden">
+                        <div className="absolute inset-0 opacity-10 grayscale hover:opacity-20 transition-opacity">
+                            <img src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&q=80" className="w-full h-full object-cover" alt="Manaus Bridge"/>
+                        </div>
+                        <div className="container mx-auto max-w-6xl relative z-10 text-center">
+                            <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+                                <span className="text-[#E29F38] font-black tracking-[0.5em] text-xs uppercase mb-8 block">UMA EXPERIÊNCIA DE STATUS</span>
+                                <h2 className="text-4xl md:text-7xl font-black text-white uppercase tracking-tighter mb-12">À ALTURA DO SEU FUTURO</h2>
+                                <p className="text-xl md:text-3xl text-white/60 font-medium leading-relaxed mb-20 max-w-4xl mx-auto">
+                                    Manaus será o palco deste encontro histórico. Estamos preparando uma infraestrutura de alto padrão para recebê-lo com conforto, tecnologia e segurança. O local exato será revelado em breve, exclusivo para inscritos, garantindo uma experiência premium nos dias 13, 14 e 15 de Novembro.
+                                </p>
+                            </motion.div>
+                            <div className="grid md:grid-cols-2 gap-12">
+                                <GlassCard className="flex flex-col items-center group">
+                                     <div className="w-24 h-24 bg-white/5 rounded-3xl flex items-center justify-center text-[#E29F38] mb-8 group-hover:bg-[#E29F38] group-hover:text-[#091310] transition-all duration-500"><MapPin size={48} /></div>
+                                     <h4 className="text-3xl font-black text-white uppercase tracking-tight mb-2">Manaus - AM</h4>
+                                     <p className="text-[#889573] font-bold tracking-widest uppercase text-xs">O coração do Brasil</p>
+                                </GlassCard>
+                                <GlassCard className="flex flex-col items-center group">
+                                     <div className="w-24 h-24 bg-white/5 rounded-3xl flex items-center justify-center text-[#E29F38] mb-8 group-hover:bg-[#E29F38] group-hover:text-[#091310] transition-all duration-500"><Calendar size={48} /></div>
+                                     <h4 className="text-3xl font-black text-white uppercase tracking-tight mb-2">13 a 15 de Novembro</h4>
+                                     <p className="text-[#889573] font-bold tracking-widest uppercase text-xs">Save the Date 2026</p>
+                                </GlassCard>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="inscrição" className="py-40 px-6 bg-slate-50 relative">
+                        <div className="container mx-auto max-w-5xl">
+                            <motion.div initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="bg-white rounded-[4rem] shadow-[0_100px_200px_rgba(0,0,0,0.1)] overflow-hidden border border-slate-100">
+                                <div className="bg-[#335C51] p-16 md:p-24 text-center relative">
+                                    <div className="absolute inset-0 leaf-detail opacity-10" />
+                                    <span className="text-[#E29F38] font-black tracking-[0.5em] text-xs uppercase mb-8 block relative z-10">O PASSAPORTE</span>
+                                    <h2 className="text-4xl md:text-6xl font-black text-white uppercase leading-[0.9] tracking-tighter relative z-10">SEU PASSAPORTE PARA <br /> A ELITE MÉDICA</h2>
+                                </div>
+                                <div className="p-12 md:p-24 bg-white">
+                                    <div className="grid lg:grid-cols-2 gap-20">
+                                        <div className="space-y-10">
+                                            {["Full Pass CAMED", "Certificado de Ouro", "Networking Premium"].map((title, i) => (
+                                                <div key={i} className="flex gap-6 group">
+                                                    <div className="w-12 h-12 bg-[#335C51]/5 rounded-2xl flex items-center justify-center text-[#335C51] group-hover:bg-[#335C51] group-hover:text-white transition-all"><CheckCircle2 size={24} strokeWidth={3} /></div>
+                                                    <div><h4 className="font-black text-[#091310] uppercase text-xl mb-2">{title}</h4><p className="text-slate-500">Benefício exclusivo para este lote promocional.</p></div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <motion.div whileHover={{ scale: 1.02 }} className="bg-[#091310] p-12 rounded-[3rem] text-center relative flex flex-col items-center">
+                                            <div className="w-20 h-20 bg-[#E29F38]/20 rounded-3xl flex items-center justify-center mb-8"><span className="text-4xl">🎁</span></div>
+                                            <h5 className="text-[#E29F38] font-black uppercase text-2xl mb-4">KIT CAMED EXCLUSIVE</h5>
+                                            <p className="text-white/60 text-lg leading-relaxed">Garanta sua vaga neste lote e receba o Kit Oficial premium.</p>
+                                        </motion.div>
+                                    </div>
+                                    <div className="mt-24 pt-16 border-t border-slate-100 flex flex-col items-center">
+                                        <div className="text-center mb-16">
+                                            <span className="text-slate-400 line-through text-2xl block mb-2">De R$ 497,00 por apenas:</span>
+                                            <div className="flex items-baseline justify-center gap-4"><span className="text-3xl font-black text-[#091310]">R$</span><span className="text-8xl md:text-[11rem] font-black text-[#E29F38] leading-none">179,00</span></div>
+                                        </div>
+                                        <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="group w-full max-w-3xl bg-[#E29F38] text-[#091310] font-black py-12 rounded-[3rem] text-3xl shadow-[0_30px_70px_rgba(226,159,56,0.3)] flex justify-center items-center gap-6 animate-pulse-gold">
+                                            QUERO MEU KIT E MEU INGRESSO AGORA
+                                            <ChevronRight size={44} strokeWidth={3} />
+                                        </motion.button>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </div>
+                    </section>
+
+                    <section id="científico" className="py-48 px-6 bg-[#091310] relative overflow-hidden">
+                        <div className="container mx-auto max-w-6xl relative z-10 text-center">
+                            <h2 className="text-4xl md:text-7xl font-black text-white uppercase tracking-tighter mb-10">PRODUÇÃO CIENTÍFICA: <br /> CONSTRUA SEU LEGADO</h2>
+                            <p className="text-white/60 text-xl md:text-2xl font-medium max-w-4xl mx-auto mb-20">A Comissão Científica do CAMED 2026 convida você a contribuir com o avanço da ciência na Amazônia.</p>
+                            <div className="glass-panel p-12 md:p-20 rounded-[4rem] mb-32"><span className="text-[#E29F38] font-black text-5xl md:text-7xl block tracking-tighter">TAXA DE SUBMISSÃO: R$ 45,00</span></div>
+                        </div>
+                    </section>
+
+                    <footer className="bg-[#091310] py-32 px-6 text-white border-t border-white/5">
+                        <div className="container mx-auto max-w-7xl">
+                            <div className="grid lg:grid-cols-4 gap-20 mb-32">
+                                <div className="lg:col-span-1">
+                                    <div className="text-4xl font-black tracking-tighter mb-12">CA<span className="text-[#E29F38]">MED</span> 2026</div>
+                                    <p className="text-white/40">O futuro da medicina na Amazônia respira novos aires.</p>
+                                </div>
+                                <div className="lg:col-span-2">
+                                    <h4 className="text-[#E29F38] font-black uppercase mb-12">CONTATO SUPORTE</h4>
+                                    <p className="text-xl font-black tracking-tight">(63) 99242-1841 | (62) 98115-6530</p>
+                                </div>
+                            </div>
+                            <div className="pt-16 border-t border-white/5 text-[10px] text-white/20 uppercase tracking-[0.5em] flex justify-between">
+                                <span>CAMED 2026 © TODOS OS DIREITOS RESERVADOS.</span>
+                                <span>O FUTURO DA MEDICINA NA AMAZÔNIA.</span>
+                            </div>
+                        </div>
+                    </footer>
+                    <WhatsAppButton />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(App));
+    </script>
+</body>
+</html>
